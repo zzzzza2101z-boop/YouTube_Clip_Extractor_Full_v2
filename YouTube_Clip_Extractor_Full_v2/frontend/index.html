@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>YouTube Clip Extractor</title>
+<style>
+body {background:#111;color:#fff;font-family:sans-serif;padding:30px;text-align:center;}
+input,button {padding:10px;margin:10px;width:60%;border-radius:10px;border:none;}
+button{background:#4a4aff;color:white;font-size:18px;}
+a{color:#0f0;font-size:20px;}
+</style>
+</head>
+<body>
+<h1>🎬 استخراج كليبات من فيديو يوتيوب</h1>
+
+<input id="url" placeholder="لينك الفيديو"><br>
+<input id="seconds" type="number" value="10"><br>
+<input id="clips" type="number" value="3"><br>
+<input id="password" placeholder="PASSWORD"><br>
+
+<button onclick="start()">استخراج</button>
+
+<p id="status"></p>
+<div id="download"></div>
+
+<script>
+async function start(){
+  let url = document.getElementById('url').value;
+  let seconds = document.getElementById('seconds').value;
+  let clips = document.getElementById('clips').value;
+  let password = document.getElementById('password').value;
+
+  document.getElementById('status').innerText = "⏳ جاري العمل...";
+
+  let res = await fetch('/api/process',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({youtube:url,seconds,clips,password})
+  });
+
+  let out = await res.json();
+
+  if(!res.ok){
+    document.getElementById('status').innerText = "❌ " + out.error;
+    return;
+  }
+
+  document.getElementById('status').innerText = "✔️ جاهز!";
+  document.getElementById('download').innerHTML =
+    `<a href='${out.reel}'>⬇️ تحميل المقطع النهائي</a>`;
+}
+</script>
+</body>
+</html>
